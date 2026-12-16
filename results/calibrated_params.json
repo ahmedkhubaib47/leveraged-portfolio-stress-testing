@@ -1,0 +1,37 @@
+{
+  "spread_params": {
+    "initial_spread_bp": 409.88590433,
+    "long_run_mean_bp": 409.88590433,
+    "kappa": 0.006665320892,
+    "stationary_sd_bp": 67.2539849333,
+    "jump_probability": 0.016819769699,
+    "jump_mean_bp": 41.9678405539,
+    "jump_sd_bp": 21.3074660862,
+    "min_spread_bp": 50
+  },
+  "description": "Jump-adjusted OU+jump calibration to ICE BofA US High Yield OAS (FRED BAMLH0A0HYM2), full archived history; see README for provenance and method",
+  "jump_threshold_bp": 25,
+  "sample_start": "1996-12-31",
+  "sample_end": "2026-12-14",
+  "n_observations": 7730,
+  "post_2010_spread_params": {
+    "initial_spread_bp": 379.2930157563,
+    "long_run_mean_bp": 379.2930157563,
+    "kappa": 0.0083765648614,
+    "stationary_sd_bp": 55.552775343,
+    "jump_probability": 0.013473395752,
+    "jump_mean_bp": 40.8503280785,
+    "jump_sd_bp": 19.264040657,
+    "min_spread_bp": 50
+  },
+  "stylized_spread_params": {
+    "initial_spread_bp": 100,
+    "long_run_mean_bp": 100,
+    "kappa": 0.03,
+    "stationary_sd_bp": 25,
+    "jump_probability": 0.005,
+    "jump_mean_bp": 30,
+    "jump_sd_bp": 15,
+    "min_spread_bp": 2
+  }
+}

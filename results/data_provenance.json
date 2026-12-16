@@ -1,0 +1,29 @@
+{
+  "series_id": "BAMLH0A0HYM2",
+  "series_name": "ICE BofA US High Yield Index Option-Adjusted Spread",
+  "source": "Ice Data Indices, LLC, retrieved from FRED, Federal Reserve Bank of St. Louis",
+  "units": "percent, daily close, not seasonally adjusted",
+  "retrieved_at": "2026-12-16T04:33:05+0000",
+  "fred_window_restriction": "Since April 2026 FRED distributes only a trailing three-year window of this ICE-licensed series, whatever start date is requested; the official download therefore no longer contains the 2008 or 2020 episodes.",
+  "raw_data_policy": "Raw files are cached in data/raw/ and git-ignored; index values are ICE Data Indices property and are not redistributed in this repository. Only summary statistics, estimates and figures derived from them are reported.",
+  "files": {
+    "BAMLH0A0HYM2_fred_current.csv": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2&cosd=1996-12-31",
+      "description": "Official FRED download of BAMLH0A0HYM2; trailing three-year window only since April 2026",
+      "attempts_used": 1,
+      "size_bytes": 12670,
+      "n_observations": 784,
+      "first_observation": "2023-12-18",
+      "last_observation": "2026-12-14"
+    },
+    "hy_oas_archive_mirror.csv": {
+      "url": "https://cdn.jsdelivr.net/gh/raylia529/market-indicators-dashboard@main/data/hy_oas.csv",
+      "description": "Third-party archived copy of FRED BAMLH0A0HYM2 (raylia529/market-indicators-dashboard), preserved before the FRED window restriction",
+      "attempts_used": 1,
+      "size_bytes": 123959,
+      "n_observations": 7730,
+      "first_observation": "1996-12-31",
+      "last_observation": "2026-12-14"
+    }
+  }
+}
