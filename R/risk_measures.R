@@ -47,7 +47,7 @@ equity_risk_measures <- function(sim) {
   )
 }
 
-#' Labelled one-row summary for a scenario x leverage combination.
+#' Labeled one-row summary for a scenario x leverage combination.
 summarise_simulation <- function(sim, scenario, leverage) {
   cbind(
     data.frame(scenario = scenario, leverage = leverage,

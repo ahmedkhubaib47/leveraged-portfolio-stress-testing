@@ -133,7 +133,7 @@ check(identical(a, b), "same seed reproduces identical spread paths")
 
 # 9. OU estimation recovers known parameters ----------------------------------
 # Simulate a long OU path with known parameters via the exact AR(1)
-# discretisation and check the estimator recovers them.
+# discretization and check the estimator recovers them.
 set.seed(20261215)
 true_kappa <- 0.02; true_theta <- 400; true_stat_sd <- 60
 true_phi <- exp(-true_kappa)

@@ -1,0 +1,15 @@
+Package: leveragedstresstesting
+Title: Leveraged Portfolio Stress Testing (Reconstruction)
+Version: 0.1.0
+Author: Ahmed Khubaib
+Description: Reconstructed implementation of a financial risk
+    management project studying LTCM-style leveraged convergence
+    trading, combining a stylized Monte Carlo stress framework
+    (Ornstein-Uhlenbeck spread dynamics with widening jumps, margin
+    maintenance, forced deleveraging and liquidity haircuts) with
+    calibration to public high-yield spread data and historical
+    episode replays.
+Depends: R (>= 4.0)
+Imports: jsonlite, stats
+License: All rights reserved
+Encoding: UTF-8

@@ -98,7 +98,7 @@ save_figure("equity_depletion_paths", function() {
   lines(days, base25[3, ], col = "darkred", lwd = 2)
   lines(days, base10_median, col = "steelblue", lwd = 2)
   lines(days, severe25_median, col = "black", lwd = 2, lty = 2)
-  abline(h = 100, col = "grey60", lty = 3)
+  abline(h = 100, col = "gray60", lty = 3)
   legend("topright", bty = "n", lwd = 2,
          col = c("darkred", "steelblue", "black"),
          lty = c(1, 1, 2),

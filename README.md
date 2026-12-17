@@ -2,7 +2,7 @@
 
 Financial risk management project studying LTCM-style leveraged convergence trading: how leverage, spread widening and liquidity withdrawal combine to deplete equity. The project has two layers, kept explicitly separate throughout:
 
-1. **Stylized Monte Carlo stress framework** — a mean-reverting spread with widening jumps drives a leveraged balance sheet with margin maintenance, forced deleveraging and liquidity haircuts. All parameters are documented modelling assumptions.
+1. **Stylized Monte Carlo stress framework** — a mean-reverting spread with widening jumps drives a leveraged balance sheet with margin maintenance, forced deleveraging and liquidity haircuts. All parameters are documented modeling assumptions.
 2. **Calibration to public data and historical replays** — the spread dynamics are estimated from the ICE BofA US High Yield Index option-adjusted spread (FRED series `BAMLH0A0HYM2`, 1996–2026), the balance sheet is replayed through the actual 2008, 2020 and 2022 spread paths, and the headline Monte Carlo scenarios are rerun under calibrated dynamics. Only the spread process is calibrated; duration, carry, funding, margin and liquidity parameters remain stylized in every result below.
 
 ## Problem
@@ -15,11 +15,11 @@ LTCM operated at roughly 25:1 leverage (assets to equity) in 1998. When spreads 
 
 ## Model
 
-- **Spread process** (`R/spread_process.R`): Ornstein–Uhlenbeck (OU) mean reversion plus positive widening jumps, simulated with the exact OU discretisation `s[t+1] = theta + phi (s[t] - theta) + stationary_sd * sqrt(1 - phi^2) z[t]`, `phi = exp(-kappa)`. Jump sizes are drawn normal, truncated below at 5bp.
+- **Spread process** (`R/spread_process.R`): Ornstein–Uhlenbeck (OU) mean reversion plus positive widening jumps, simulated with the exact OU discretization `s[t+1] = theta + phi (s[t] - theta) + stationary_sd * sqrt(1 - phi^2) z[t]`, `phi = exp(-kappa)`. Jump sizes are drawn normal, truncated below at 5bp.
 - **Leveraged portfolio** (`R/portfolio.R`): explicit balance sheet (assets, debt, equity). Daily asset return = carry − spread duration × spread change; debt accrues at the funding rate. Scheduled rebalancing toward target leverage every 5 days when drift exceeds 20%.
 - **Margin calls**: if the equity ratio falls below the maintenance threshold (3%), assets are sold immediately to restore target leverage.
 - **Liquidity risk**: forced sales execute at a haircut that grows with sale size relative to market depth and is multiplied up on jump/stress days (base exit haircut 20bp, capped at 15%).
-- **Risk measures** (`R/risk_measures.R`): ruin probability (equity exhausted), distress probability (terminal equity below half of initial), median terminal equity, VaR and Expected Shortfall of terminal equity returns at 95%/99%.
+- **Risk measures** (`R/risk_measures.R`): ruin probability (equity exhausted), distress probability (in the Monte Carlo results, terminal equity below half of initial; the historical-replay distress indicator, defined in that section, uses the minimum equity along the path), median terminal equity, VaR and Expected Shortfall of terminal equity returns at 95%/99%.
 
 Stylized portfolio assumptions (unchanged in the calibrated layer): initial equity 100 (stylized $m), spread duration 3.5, funding rate 4%/yr, net convergence carry 75bp/yr, market depth $5bn/day, stress haircut multiplier 2.5.
 
@@ -41,13 +41,13 @@ Calibrated values are the jump-adjusted estimates described below (`results/cali
 
 **Access restriction that shapes the data work**: since April 2026, FRED distributes only a trailing three-year window of this ICE-licensed series ("Starting in April 2026, this series will only include 3 years of observations. For more data, go to the source."), whatever start date is requested. The official download obtained here (`fredgraph.csv?id=BAMLH0A0HYM2&cosd=1996-12-31&coed=2026-12-15`, after several endpoint timeouts) therefore contains only **784 observations, 2023-12-18 to 2026-12-14**, and no longer reaches the 2008 or 2020 episodes. The long history used for calibration and replays is an archived copy of the same FRED series preserved by a third-party market-indicators project (`raylia529/market-indicators-dashboard`) before the restriction and merged with the current FRED window by that project: **7,730 observations, 1996-12-31 to 2026-12-14**.
 
-**Validation**: over the 773 dates where both files have observations, the archived history matches the official FRED download **exactly on every date** (maximum difference 0.0000bp). That validates the archive's recent segment and its alignment, but the pre-2023 segment remains a third-party archive of the FRED series rather than an ICE/FRED publication, and is labelled as such wherever it is used. Its headline values are consistent with the widely reported history of the series (peak 2,182bp on 2008-12-15; 1,087bp on 2020-03-23).
+**Validation**: over the 773 dates where both files have observations, the archived history matches the official FRED download **exactly on every date** (maximum difference 0.0000bp). That validates the archive's recent segment and its alignment, but the pre-2023 segment remains a third-party archive of the FRED series rather than an ICE/FRED publication, and is labeled as such wherever it is used. Its headline values are consistent with the widely reported history of the series (peak 2,182bp on 2008-12-15; 1,087bp on 2020-03-23).
 
 Sample summary (archived history, bp): mean 515, median 451, SD 253, minimum 241 (2007-06-01), maximum 2,182 (2008-12-15), latest 385 (2026-12-14). Sub-period means underline the regime shifts discussed below: 508bp in 1997–2007, 1,085bp in 2008–2009, 500bp in 2010–2019, 384bp in 2020–2026. Figure: `results/hy_oas_history.png` (SVG alongside).
 
 ## Calibration methodology
 
-**OU estimation** (`R/calibration.R`). The exact discretisation of the OU process is an AR(1), `s[t] = theta(1 - phi) + phi s[t-1] + e[t]` with `phi = exp(-kappa)` and `sd(e) = stationary_sd * sqrt(1 - phi^2)`. Conditional maximum likelihood for the AR(1) is OLS, so kappa, theta and the stationary SD are recovered by that mapping, with delta-method standard errors from the regression covariance matrix. Observations are treated as equally spaced trading days.
+**OU estimation** (`R/calibration.R`). The exact discretization of the OU process is an AR(1), `s[t] = theta(1 - phi) + phi s[t-1] + e[t]` with `phi = exp(-kappa)` and `sd(e) = stationary_sd * sqrt(1 - phi^2)`. Conditional maximum likelihood for the AR(1) is OLS, so kappa, theta and the stationary SD are recovered by that mapping, with delta-method standard errors from the regression covariance matrix. Observations are treated as equally spaced trading days.
 
 **Jump estimation**. Widening jumps are defined as one-step OU residuals above **+25bp** — about five times the robust (MAD) residual SD of 5.2bp, and well above ordinary daily index noise. Jump frequency is the share of such days; jump size is the full residual on those days (diffusion plus jump, which slightly overstates the pure jump component when the simulator adds it on top of a diffusion draw).
 
@@ -104,9 +104,9 @@ Terminal equity (initial = 100) by leverage; **bold** = ruin (equity exhausted) 
 
 Findings:
 
-- **Crisis widenings are unsurvivable at LTCM leverage under these mechanics, and ruin arrives early.** In 2008, 15x–30x are ruined by 3–10 October, when the spread had widened only to roughly 1,220–1,540bp — long before the December peak — because margin deleveraging into stress haircuts (14 forced sales and 23.5 of haircut losses per 100 of equity at 25x) crystallises losses faster than the spread retraces. In 2020, 15x–30x are ruined on 9–16 March, two weeks before the spread peak.
+- **Crisis widenings exhaust equity at LTCM leverage under these mechanics, and ruin arrives early.** In 2008, 15x–30x are ruined by 3–10 October, when the spread had widened only to roughly 1,220–1,540bp — long before the December peak — because margin deleveraging into stress haircuts (14 forced sales and 23.5 of haircut losses per 100 of equity at 25x) crystallises losses faster than the spread retraces. In 2020, 15x–30x are ruined on 9–16 March, two weeks before the spread peak.
 - **Even 5x is badly damaged by crisis paths** (terminal equity 9.2 in 2008, 29.0 in 2020), because a +690 to +1,346bp widening at duration 3.5 is a 24–47% asset loss before leverage. The balance sheet here holds outright credit beta; a hedged convergence trade would have a smaller effective duration, which is precisely the proxy caveat in Limitations.
-- **A slow widening grinds rather than gaps.** The 2022 episode (+276bp over seven months, no daily widening above 9bp, no stress-regime days) ruins nobody, but still destroys 94% of equity at 25x through steady mark-to-market losses, rebalancing and 4 forced sales. Speed determines ruin; cumulative widening determines damage.
+- **A slow widening causes cumulative damage without a single large jump.** The 2022 episode (+276bp over seven months, no daily widening above 9bp, no stress-regime days) ruins nobody, but still destroys 94% of equity at 25x through steady mark-to-market losses, rebalancing and 4 forced sales. Speed determines ruin; cumulative widening determines damage.
 - **Carry does not rescue crisis paths.** As a sensitivity (`terminal_equity_spread_carry` in the CSV), setting net carry to the episode-start spread level (836/397/311bp instead of 75bp) raises 2022 terminal equity at 5x from 62.3 to 68.1 but leaves every crisis ruin unchanged.
 
 ## Calibrated vs stylized Monte Carlo
@@ -131,9 +131,9 @@ Headline scenarios rerun under the three spread parameter sets: 10,000 paths, 60
 
 Interpretation:
 
-- **Calibration moves the ruin cliff left and makes "base" dangerous.** Under long-history dynamics, a 25x fund has a 3.8% ruin probability and a 46% distress probability over an ordinary 60 days with no imposed shock — versus 0.1% and 5.0% stylized — and median equity nearly halves. At 20x, base ruin is 0.6% calibrated vs 0.0% stylized. The stylized parameters describe the recent calm window; the long history contains crisis regimes that a 60-day window can draw at any time, which is exactly the LTCM lesson.
+- **Calibration shifts ruin risk to lower leverage and makes the base scenario materially risky.** Under long-history dynamics, a 25x fund has a 3.8% ruin probability and a 46% distress probability over an ordinary 60 days with no imposed shock — versus 0.1% and 5.0% stylized — and median equity nearly halves. At 20x, base ruin is 0.6% calibrated vs 0.0% stylized. The stylized parameters describe the recent calm window; the long history contains crisis regimes that a 60-day window can draw at any time, which is exactly the LTCM lesson.
 - **Under a large imposed shock the ordering partly reverses at the top end.** With +100bp imposed, calibrated ruin at 25x/30x (80.0%/96.2%) is slightly *below* stylized (86.2%/99.1%), while remaining higher at 15x/20x (1.8%/28.5% vs 0.1%/20.6%). Once the shock alone destroys ~88% of 25x equity, survival depends on the pre-shock buffer and the post-shock path; the calibrated process's higher dispersion creates more paths that had tightened before day 10 or retrace afterwards, even though its median outcome is worse (median terminal equity at 20x: 8.5 calibrated vs 20.6 stylized) and distress is higher at every leverage. Ruin probability alone saturates at high leverage — median equity and distress discriminate better there, as in the stylized results.
-- **Post-2010 calibration sits between the two**, as expected: the sample excludes 2008 but includes 2020 and 2022. The spread between the three parameter sets is itself the honest uncertainty statement about regime choice; no single set is "the" calibrated truth.
+- **Post-2010 calibration sits between the two**, as expected: the sample excludes 2008 but includes 2020 and 2022. The spread between the three parameter sets is itself the appropriate uncertainty statement about regime choice; no single set is "the" calibrated truth.
 
 ## Stylized scenario results (original grid)
 
@@ -152,12 +152,16 @@ From `scripts/run_stress_tests.R` (10,000 paths per cell, 60 days, initial equit
 Key findings from the stylized model:
 
 - **Ruin risk is a cliff, not a slope.** Under severe widening, ruin probability goes from 1.1% at 15x to 23.5% at 20x to 86.1% at 25x. The leverage that looks safe in the base scenario (0.1% ruin at 25x) is the leverage that fails when spreads gap.
-- **Liquidity withdrawal is as dangerous as the shock itself.** A +75bp shock with frozen liquidity (ruin 84.7% at 20x, 98.9% at 25x) is far deadlier than a larger +100bp shock with functioning markets at the same leverage, because forced sales execute at deep haircuts into a thin market.
+- **Liquidity withdrawal is as dangerous as the shock itself.** A +75bp shock with frozen liquidity (ruin 84.7% at 20x, 98.9% at 25x) is substantially more damaging than a larger +100bp shock with functioning markets at the same leverage, because forced sales execute at deep haircuts into a thin market.
 - **Median equity erodes even without ruin.** In the base scenario, median terminal equity falls from 101.3 at 10x to 91.0 at 25x and 83.6 at 30x: variance drag, rebalancing costs and haircut losses outweigh the convergence carry at high leverage.
 - **Tail measures saturate.** At 25x in the base scenario, 95% VaR is a 49.9% equity loss and 95% Expected Shortfall is 63.1%; under moderate widening, 99% VaR reaches 98.2% of equity. Once leverage is high enough, VaR/ES stop discriminating — ruin probability is the informative measure.
 - **Sensitivity grid**: at 25x, ruin probability rises from 0.6% (50bp shock) to 28.1% (75bp) to 86.2% (100bp). At 10x, even a 200bp shock produces only 0.1% ruin — the same trade at lower leverage is robust to shocks that are fatal at 25x.
 
 Figures: `results/equity_depletion_paths.png`, `results/ruin_probability_by_leverage.png`, `results/sensitivity_heatmap.png`, `results/terminal_equity_distribution.png` (SVG versions alongside). Full tables in `results/scenario_summary.csv` and `results/summary.json`.
+
+![ICE BofA US High Yield option-adjusted spread history](results/hy_oas_history.png)
+
+![Ruin probability by leverage and scenario](results/ruin_probability_by_leverage.png)
 
 ## Repository structure
 
@@ -172,7 +176,7 @@ R/historical_replay.R     episode definitions, extraction, replay, drawdown
 scripts/download_data.R   downloads both data files, writes provenance
 scripts/run_stress_tests.R  stylized grid, sensitivity, figures
 scripts/run_calibration.R   estimation, replays, calibrated comparison, figures
-tests/test_stress_framework.R  40 deterministic tests
+tests/test_stress_framework.R  40 checks with downloaded data (36 without)
 results/                  tables (CSV/JSON), figures (PNG + SVG), session info
 data/raw/                 downloaded series (git-ignored, not redistributed)
 ```
@@ -180,7 +184,8 @@ data/raw/                 downloaded series (git-ignored, not redistributed)
 ## How to run
 
 ```bash
-Rscript tests/test_stress_framework.R   # 40 tests; real-data checks run if
+Rscript tests/test_stress_framework.R   # 40 checks with data/raw/ present
+                                        # (36 without); real-data checks run if
                                         # data/raw/ is present, else skipped
 Rscript scripts/run_stress_tests.R      # stylized grid, writes results/
 Rscript scripts/download_data.R         # fetch BAMLH0A0HYM2 (official window
@@ -188,11 +193,11 @@ Rscript scripts/download_data.R         # fetch BAMLH0A0HYM2 (official window
 Rscript scripts/run_calibration.R       # calibration, replays, comparison
 ```
 
-Requires R with the `jsonlite` package; everything else is base R (base graphics only). Seeds are fixed (20261214 stylized, 20261215 calibration) for reproducibility; session information is written to `results/session_info.txt` and `results/session_info_calibration.txt`. The test suite covers, among other things: OU stationary-variance and parameter recovery from simulated data with known parameters, jump detection and calibration on planted jumps, episode extraction date ranges (synthetic and, when data is present, real), zero-leverage equity preservation in simulation and replay, margin/liquidity mechanics, ruin monotonicity in leverage under common random numbers, VaR/ES ordering, and calibrated-parameter file round-trip.
+Requires R (results generated with R 4.3.3) with the `jsonlite` package; everything else is base R (base graphics only). Seeds are fixed (20261214 stylized, 20261215 calibration) for reproducibility; session information is written to `results/session_info.txt` and `results/session_info_calibration.txt`. The test suite covers, among other things: OU stationary-variance and parameter recovery from simulated data with known parameters, jump detection and calibration on planted jumps, episode extraction date ranges (synthetic and, when data is present, real), zero-leverage equity preservation in simulation and replay, margin/liquidity mechanics, ruin monotonicity in leverage under common random numbers, VaR/ES ordering, and calibrated-parameter file round-trip.
 
 ## Status
 
-Repository reconstruction in progress. The stylized framework was rebuilt from the documented methodology of the original financial risk management project and is labelled as a reconstructed implementation; the calibration, historical replays and calibrated comparison are a subsequent extension using public data, identified as such rather than part of the original submission. All results are from this code, run as documented. The original model, its limitations and instructor feedback are being recovered and will be retained as submitted when available.
+Repository reconstruction in progress. The stylized framework was rebuilt from the documented methodology of the original financial risk management project and is labeled as a reconstructed implementation; the calibration, historical replays and calibrated comparison are a subsequent extension using public data, identified as such rather than part of the original project. All results are from this code, run as documented. The original model documentation is still being recovered; the reconstruction and the public-data extension are labeled separately throughout.
 
 ## Limitations
 
@@ -210,3 +215,7 @@ Repository reconstruction in progress. The stylized framework was rebuilt from t
 - Regime-switching or GARCH-filtered spread dynamics, estimated jointly with jumps, to replace the threshold two-step calibration.
 - Multi-trade portfolio with correlation regime switching, and a hedged-basis spread series (e.g. swap spreads) as a closer convergence-trade proxy than HY OAS.
 - Comparison with post-2008 leveraged fund failures and modern margin regimes.
+
+## Author
+
+**Ahmed Khubaib** — MS in Quantitative Risk Analysis and Management, Georgia State University (expected May 2027); BSc (Hons) Management Science, LUMS.

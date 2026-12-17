@@ -70,7 +70,7 @@ max_drawdown <- function(equity_path) {
 #' @param jump_threshold_bp Daily widening above which a day counts as a
 #'   stress-regime day for liquidity haircuts.
 #' @param spread_carry_sensitivity If TRUE, also replay with the net carry
-#'   set to the episode-start spread level (annualised), approximating the
+#'   set to the episode-start spread level (annualized), approximating the
 #'   carry of actually holding the high-yield index rather than a
 #'   convergence trade.  Reported as a sensitivity column only.
 #' @return List with `summary` (one row per leverage) and `equity_paths`

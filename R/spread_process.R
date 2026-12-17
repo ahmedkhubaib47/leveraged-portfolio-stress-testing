@@ -1,10 +1,10 @@
 # Credit spread process -------------------------------------------------------
 #
 # The convergence trade is exposed to a credit/liquidity spread.  In calm
-# markets the spread is modelled as a mean-reverting Ornstein-Uhlenbeck (OU)
+# markets the spread is modeled as a mean-reverting Ornstein-Uhlenbeck (OU)
 # process.  Occasional positive jumps represent abrupt spread-widening
 # episodes (flight to quality, dealer withdrawal, forced selling by other
-# leveraged holders).  All parameters are stylized modelling assumptions,
+# leveraged holders).  All parameters are stylized modeling assumptions,
 # documented in the README; they are not estimated from LTCM data.
 
 #' Default parameters for the spread process.
@@ -23,9 +23,9 @@ default_spread_params <- function() {
   )
 }
 
-#' Theoretical stationary variance of the discretised OU process.
+#' Theoretical stationary variance of the discretized OU process.
 #'
-#' The simulation uses the exact OU discretisation
+#' The simulation uses the exact OU discretization
 #'   s[t+1] = theta + phi * (s[t] - theta) + sigma * sqrt(1 - phi^2) * z[t]
 #' with phi = exp(-kappa), so the stationary variance is sigma^2 by
 #' construction.  This helper exposes that quantity for testing.

@@ -7,7 +7,7 @@
 # What this does:
 #   1. Loads the ICE BofA US High Yield OAS (FRED BAMLH0A0HYM2) long history
 #      and validates it against the current official FRED download.
-#   2. Estimates OU parameters (AR(1) mapping of the exact discretisation,
+#   2. Estimates OU parameters (AR(1) mapping of the exact discretization,
 #      delta-method SEs) on the full sample, the post-2010 subsample and
 #      the official trailing-three-year window.
 #   3. Estimates widening-jump frequency/size from residuals above 25bp and
@@ -302,7 +302,7 @@ save_figure("episode_replays", function() {
       lines(series$date, paths[[as.character(leverage)]],
             col = colours[[as.character(leverage)]], lwd = 1.6)
     }
-    abline(h = c(50, 100), col = "grey70", lty = 3)
+    abline(h = c(50, 100), col = "gray70", lty = 3)
     legend("topright", bty = "n", lwd = 1.6, cex = 0.8,
            col = colours, legend = paste0(leverages, "x"))
   }

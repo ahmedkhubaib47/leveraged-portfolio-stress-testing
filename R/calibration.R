@@ -15,7 +15,7 @@
 #
 # Estimation approach, in two layers:
 #
-# 1. Descriptive OU fit.  The exact discretisation of the OU process is an
+# 1. Descriptive OU fit.  The exact discretization of the OU process is an
 #    AR(1):  s[t] = theta * (1 - phi) + phi * s[t-1] + e[t],
 #    phi = exp(-kappa),  sd(e) = stationary_sd * sqrt(1 - phi^2).
 #    Conditional maximum likelihood for (intercept, phi, sd(e)) is OLS, so
@@ -58,7 +58,7 @@ load_spread_series <- function(path) {
     out <- data.frame(date = as.Date(raw$date),
                       spread_bp = as.numeric(raw$value) * 100)
   } else {
-    stop("unrecognised spread CSV layout in ", path,
+    stop("unrecognized spread CSV layout in ", path,
          " (columns: ", paste(names(raw), collapse = ", "), ")")
   }
   out <- out[!is.na(out$date) & !is.na(out$spread_bp), ]
@@ -82,7 +82,7 @@ validate_series_overlap <- function(a, b) {
        overlap_end = max(merged$date))
 }
 
-#' Estimate OU parameters by the AR(1) mapping of the exact discretisation.
+#' Estimate OU parameters by the AR(1) mapping of the exact discretization.
 #'
 #' @param spread_bp Numeric vector of spread levels in basis points,
 #'   consecutive observations (assumed equally spaced trading days).

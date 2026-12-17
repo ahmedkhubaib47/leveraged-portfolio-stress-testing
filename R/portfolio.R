@@ -60,7 +60,7 @@ liquidity_haircut <- function(sale_amount,
 
 #' Simulate a leveraged portfolio over pre-simulated spread paths.
 #'
-#' Vectorised across paths; the same spread paths can be reused for every
+#' Vectorized across paths; the same spread paths can be reused for every
 #' leverage level so that comparisons use common random numbers.
 #'
 #' @param spread_paths Matrix from `simulate_spread_paths()$spread`.
