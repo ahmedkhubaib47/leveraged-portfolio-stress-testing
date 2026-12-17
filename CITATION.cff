@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Leveraged Portfolio Stress Testing"
+abstract: "This repository studies LTCM-style leveraged convergence trading in two explicitly separated layers: a stylized Monte Carlo stress framework in which an Ornstein–Uhlenbeck spread process with widening jumps drives a leveraged balance sheet with margin maintenance, forced deleveraging, and liquidity haircuts; and a calibration of the spread dynamics to the ICE BofA US High Yield Index option-adjusted spread (FRED series `BAMLH0A0HYM2`, 1996–2026), with historical replays through the 2008, 2020, and 2022 spread paths."
+authors:
+  - given-names: Ahmed
+    family-names: Khubaib
+version: "0.1.0"
+date-released: "2026-12-17"
+keywords:
+  - stress testing
+  - leverage
+  - liquidity risk
+  - Ornstein-Uhlenbeck
+  - credit spreads
+  - ruin probability

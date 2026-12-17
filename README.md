@@ -1,13 +1,21 @@
 # Leveraged Portfolio Stress Testing
 
+Ahmed Khubaib — MS in Quantitative Risk Analysis and Management, Georgia State University (expected May 2027); BSc (Hons) Management Science, LUMS
+
+## Abstract
+
+This repository studies LTCM-style leveraged convergence trading in two explicitly separated layers: a stylized Monte Carlo stress framework in which an Ornstein–Uhlenbeck spread process with widening jumps drives a leveraged balance sheet with margin maintenance, forced deleveraging, and liquidity haircuts; and a calibration of the spread dynamics to the ICE BofA US High Yield Index option-adjusted spread (FRED series `BAMLH0A0HYM2`, 1996–2026), with historical replays through the 2008, 2020, and 2022 spread paths. In the stylized grid, ruin risk is a cliff in leverage: under a +100bp widening shock, ruin probability rises from 1.1% at 15x to 23.5% at 20x and 86.1% at 25x, and a +75bp shock with frozen liquidity is more damaging than a larger shock with functioning markets. Calibration shows the stylized parameters resemble the calm 2023–2026 window rather than the long history: jump-adjusted full-history estimates (half-life 104 days, jump probability 0.0168/day, mean jump 42bp) imply a 3.8% ruin probability and 46.1% distress probability at 25x over an ordinary 60 days with no imposed shock, against 0.1% and 5.0% under the stylized parameters. Historical replays ruin 15x–30x leverage early in the 2008 and 2020 episodes, while the slow 2022 widening destroys 94% of equity at 25x without formal ruin. Only the spread process is calibrated; duration, carry, funding, margin, and liquidity parameters remain stylized throughout.
+
 Financial risk management project studying LTCM-style leveraged convergence trading: how leverage, spread widening and liquidity withdrawal combine to deplete equity. The project has two layers, kept explicitly separate throughout:
 
 1. **Stylized Monte Carlo stress framework** — a mean-reverting spread with widening jumps drives a leveraged balance sheet with margin maintenance, forced deleveraging and liquidity haircuts. All parameters are documented modeling assumptions.
 2. **Calibration to public data and historical replays** — the spread dynamics are estimated from the ICE BofA US High Yield Index option-adjusted spread (FRED series `BAMLH0A0HYM2`, 1996–2026), the balance sheet is replayed through the actual 2008, 2020 and 2022 spread paths, and the headline Monte Carlo scenarios are rerun under calibrated dynamics. Only the spread process is calibrated; duration, carry, funding, margin and liquidity parameters remain stylized in every result below.
 
-## Problem
+## Research question and contribution
 
 Long-Term Capital Management's collapse showed that leverage transforms modest spread movements into existential losses, and that liquidity risk — the inability to exit or finance positions — is what makes the loss irreversible. This project models that mechanism quantitatively and then asks how the answers change when the spread process is estimated from three decades of observed credit spreads instead of assumed.
+
+The contribution is to connect a transparent leverage-and-liquidity mechanism to observed spread dynamics without conflating the two: stylized scenarios, calibrated scenarios, and historical replays are reported side by side, data provenance and the post-April-2026 FRED distribution restriction are documented and validated, and the limits of high-yield spreads as a proxy for a hedged convergence book are stated as a first-order caveat.
 
 ## Historical context
 
@@ -45,6 +53,8 @@ Calibrated values are the jump-adjusted estimates described below (`results/cali
 
 Sample summary (archived history, bp): mean 515, median 451, SD 253, minimum 241 (2007-06-01), maximum 2,182 (2008-12-15), latest 385 (2026-12-14). Sub-period means underline the regime shifts discussed below: 508bp in 1997–2007, 1,085bp in 2008–2009, 500bp in 2010–2019, 384bp in 2020–2026. Figure: `results/hy_oas_history.png` (SVG alongside).
 
+**Access and licensing.** `scripts/download_data.R` fetches the official FRED window and the archived long history into `data/raw/` (git-ignored) and writes the provenance record to `results/data_provenance.json`. Index values are ICE Data Indices property, are not redistributed here, and only derived summary statistics, estimates, and figures are reported.
+
 ## Calibration methodology
 
 **OU estimation** (`R/calibration.R`). The exact discretization of the OU process is an AR(1), `s[t] = theta(1 - phi) + phi s[t-1] + e[t]` with `phi = exp(-kappa)` and `sd(e) = stationary_sd * sqrt(1 - phi^2)`. Conditional maximum likelihood for the AR(1) is OLS, so kappa, theta and the stationary SD are recovered by that mapping, with delta-method standard errors from the regression covariance matrix. Observations are treated as equally spaced trading days.
@@ -74,7 +84,7 @@ Jump statistics at the +25bp threshold (jump-adjusted residuals; raw-residual va
 | Post-2010 | 59 / 4,379 | 0.0135 | 40.9bp | 19.3bp | 35.2bp | 63.0bp | 110bp |
 | Official window | 5 / 783 | 0.0064 | 39.6bp | 14.6bp | 38.1bp | 55.1bp | 60bp |
 
-Threshold sensitivity (full sample, raw residuals): at +15bp there are 298 jump days (3.9%/day, mean 27bp); at +25bp, 104 (1.35%, mean 42bp); at +40bp, 34 (0.44%, mean 66bp); at +50bp, 24 (0.31%, mean 75bp). The qualitative picture — roughly one economically large widening day every one to two months, averaging 40bp or more — is not an artefact of the 25bp cut.
+Threshold sensitivity (full sample, raw residuals): at +15bp there are 298 jump days (3.9%/day, mean 27bp); at +25bp, 104 (1.35%, mean 42bp); at +40bp, 34 (0.44%, mean 66bp); at +50bp, 24 (0.31%, mean 75bp). The qualitative picture — roughly one economically large widening day every one to two months, averaging 40bp or more — is not an artifact of the 25bp cut.
 
 ### What the estimates say
 
@@ -104,7 +114,7 @@ Terminal equity (initial = 100) by leverage; **bold** = ruin (equity exhausted) 
 
 Findings:
 
-- **Crisis widenings exhaust equity at LTCM leverage under these mechanics, and ruin arrives early.** In 2008, 15x–30x are ruined by 3–10 October, when the spread had widened only to roughly 1,220–1,540bp — long before the December peak — because margin deleveraging into stress haircuts (14 forced sales and 23.5 of haircut losses per 100 of equity at 25x) crystallises losses faster than the spread retraces. In 2020, 15x–30x are ruined on 9–16 March, two weeks before the spread peak.
+- **Crisis widenings exhaust equity at LTCM leverage under these mechanics, and ruin arrives early.** In 2008, 15x–30x are ruined by 3–10 October, when the spread had widened only to roughly 1,220–1,540bp — long before the December peak — because margin deleveraging into stress haircuts (14 forced sales and 23.5 of haircut losses per 100 of equity at 25x) crystallizes losses faster than the spread retraces. In 2020, 15x–30x are ruined on 9–16 March, two weeks before the spread peak.
 - **Even 5x is badly damaged by crisis paths** (terminal equity 9.2 in 2008, 29.0 in 2020), because a +690 to +1,346bp widening at duration 3.5 is a 24–47% asset loss before leverage. The balance sheet here holds outright credit beta; a hedged convergence trade would have a smaller effective duration, which is precisely the proxy caveat in Limitations.
 - **A slow widening causes cumulative damage without a single large jump.** The 2022 episode (+276bp over seven months, no daily widening above 9bp, no stress-regime days) ruins nobody, but still destroys 94% of equity at 25x through steady mark-to-market losses, rebalancing and 4 forced sales. Speed determines ruin; cumulative widening determines damage.
 - **Carry does not rescue crisis paths.** As a sensitivity (`terminal_equity_spread_carry` in the CSV), setting net carry to the episode-start spread level (836/397/311bp instead of 75bp) raises 2022 terminal equity at 5x from 62.3 to 68.1 but leaves every crisis ruin unchanged.
@@ -181,7 +191,7 @@ results/                  tables (CSV/JSON), figures (PNG + SVG), session info
 data/raw/                 downloaded series (git-ignored, not redistributed)
 ```
 
-## How to run
+## Reproducibility
 
 ```bash
 Rscript tests/test_stress_framework.R   # 40 checks with data/raw/ present
@@ -194,6 +204,8 @@ Rscript scripts/run_calibration.R       # calibration, replays, comparison
 ```
 
 Requires R (results generated with R 4.3.3) with the `jsonlite` package; everything else is base R (base graphics only). Seeds are fixed (20261214 stylized, 20261215 calibration) for reproducibility; session information is written to `results/session_info.txt` and `results/session_info_calibration.txt`. The test suite covers, among other things: OU stationary-variance and parameter recovery from simulated data with known parameters, jump detection and calibration on planted jumps, episode extraction date ranges (synthetic and, when data is present, real), zero-leverage equity preservation in simulation and replay, margin/liquidity mechanics, ruin monotonicity in leverage under common random numbers, VaR/ES ordering, and calibrated-parameter file round-trip.
+
+Environment and seeds: results were generated with R 4.3.3 (see `results/session_info.txt` and `results/session_info_calibration.txt`); the only package dependency is `jsonlite` (see `DESCRIPTION`), and everything else is base R. Seeds are fixed (20261214 for the stylized grid, 20261215 for calibration), so rerunning the commands above from the repository root regenerates the tables and figures, subject to the downloaded series in `data/raw/`.
 
 ## Status
 
@@ -216,6 +228,32 @@ Repository reconstruction in progress. The stylized framework was rebuilt from t
 - Multi-trade portfolio with correlation regime switching, and a hedged-basis spread series (e.g. swap spreads) as a closer convergence-trade proxy than HY OAS.
 - Comparison with post-2008 leveraged fund failures and modern margin regimes.
 
+## References
+
+- Brunnermeier, M. K., and Pedersen, L. H. (2009). Market liquidity and funding liquidity. *Review of Financial Studies*, 22(6), 2201–2238.
+- Ice Data Indices, LLC. ICE BofA US High Yield Index Option-Adjusted Spread [BAMLH0A0HYM2], retrieved from FRED, Federal Reserve Bank of St. Louis. See `results/data_provenance.json` for retrieval details and the archived-history validation.
+- Lowenstein, R. (2000). *When Genius Failed: The Rise and Fall of Long-Term Capital Management*. Random House.
+- Uhlenbeck, G. E., and Ornstein, L. S. (1930). On the theory of the Brownian motion. *Physical Review*, 36(5), 823–841.
+- Vasicek, O. (1977). An equilibrium characterization of the term structure. *Journal of Financial Economics*, 5(2), 177–188.
+
+## Citation
+
+If you use this work, please cite it as:
+
+> Khubaib, A. (2026). *Leveraged Portfolio Stress Testing* (Version 0.1.0) [Software]. Reconstructed implementation; see the status and limitations sections above for data provenance and scope.
+
+```bibtex
+@misc{khubaib2026leveragedstresstesting,
+  author  = {Khubaib, Ahmed},
+  title   = {Leveraged Portfolio Stress Testing},
+  year    = {2026},
+  version = {0.1.0},
+  note    = {Reconstructed implementation; see README for data provenance and scope}
+}
+```
+
+Machine-readable citation metadata are in [`CITATION.cff`](CITATION.cff).
+
 ## Author
 
-**Ahmed Khubaib** — MS in Quantitative Risk Analysis and Management, Georgia State University (expected May 2027); BSc (Hons) Management Science, LUMS.
+Ahmed Khubaib — MS in Quantitative Risk Analysis and Management, Georgia State University (expected May 2027); BSc (Hons) Management Science, LUMS
